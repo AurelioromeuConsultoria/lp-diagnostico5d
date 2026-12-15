@@ -298,11 +298,10 @@ public class SubmissionService(
         if (string.IsNullOrWhiteSpace(s.Whatsapp))
             return new EvolutionApiResult { Sucesso = false, MensagemErro = "Número de WhatsApp não cadastrado", StatusCode = 400 };
 
-        if (string.IsNullOrEmpty(s.DevolutivaPdfPath) || !File.Exists(s.DevolutivaPdfPath))
-        {
-            s.DevolutivaPdfPath = await pdfService.GerarAsync(s);
-            await db.SaveChangesAsync();
-        }
+        // Sempre gera de novo para enviar o texto mais recente do Bloco 6,
+        // mesmo que um PDF antigo já tenha sido salvo.
+        s.DevolutivaPdfPath = await pdfService.GerarAsync(s);
+        await db.SaveChangesAsync();
 
         var primeiroNome = s.Nome.Split(' ')[0];
         var caption =
